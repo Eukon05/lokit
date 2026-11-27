@@ -1,6 +1,8 @@
 package ovh.eukon05.lokit.identityservice.service;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 class IdentityServiceImpl implements IdentityService {
     private final IdpUserRepository repository;
     private final IdpAdapter idpAdapter;
@@ -29,10 +32,10 @@ class IdentityServiceImpl implements IdentityService {
     @Override
     public IdpUserEntity getUser(UUID userId) {
         return repository.findById(userId).orElseThrow(UserNotFoundException::new);
-
     }
 
     @Override
+    @Transactional
     public IdpUserEntity getUserByIdpId(String userIdpId) {
         Optional<IdpUserEntity> entity = repository.findByIdpId(userIdpId);
         Optional<IdpUserMetadata> idpMetadata = idpAdapter.getUserMetadata(userIdpId);
@@ -57,11 +60,15 @@ class IdentityServiceImpl implements IdentityService {
     }
 
     @Override
+    @Transactional
     public void idpSync() {
+        log.info("IdP synchronization started at: {}", Instant.now());
         List<IdpUserMetadata> idpUsers = idpAdapter.getAllUsers();
         Set<String> idpUserIds = idpUsers.stream()
                 .map(IdpUserMetadata::idpId)
                 .collect(Collectors.toSet());
+
+        log.debug("Before sync, IdP contains {} users, local db contains {} users", idpUserIds.size(), repository.count());
 
         for (IdpUserMetadata idpUser : idpUsers) {
             Optional<IdpUserEntity> savedUser = repository.findByIdpId(idpUser.idpId());
@@ -71,6 +78,7 @@ class IdentityServiceImpl implements IdentityService {
         repository.findAll().stream()
                 .filter(user -> !idpUserIds.contains(user.getIdpId()))
                 .forEach(this::deleteUser);
+        log.info("IdP synchronization finished at: {}", Instant.now());
     }
 
     private void updateUserFromIdpMetadata(IdpUserEntity entity, IdpUserMetadata idpMeta) {
