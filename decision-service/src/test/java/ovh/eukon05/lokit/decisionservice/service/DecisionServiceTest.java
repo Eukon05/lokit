@@ -12,7 +12,7 @@ import ovh.eukon05.lokit.decisionservice.model.DecisionStatus;
 
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 @SpringJUnitConfig(DecisionServiceTest.class)
@@ -34,7 +34,7 @@ class DecisionServiceTest {
     void deniesInactiveCard() {
         when(cache.isCardActive(CARD_ID)).thenReturn(false);
 
-        assertThat(decisionService.getDecision(CARD_ID, DEVICE_ID)).isEqualTo(DecisionStatus.CARD_DISABLED);
+        assertEquals(DecisionStatus.CARD_DISABLED, decisionService.getDecision(CARD_ID, DEVICE_ID));
     }
 
     @Test
@@ -42,7 +42,7 @@ class DecisionServiceTest {
         when(cache.isCardActive(CARD_ID)).thenReturn(true);
         when(cache.getDeviceRoomMapping(DEVICE_ID)).thenThrow(new DeviceWithoutRoomException(DEVICE_ID));
 
-        assertThat(decisionService.getDecision(CARD_ID, DEVICE_ID)).isEqualTo(DecisionStatus.DEVICE_NOT_ASSIGNED);
+        assertEquals(DecisionStatus.DEVICE_NOT_ASSIGNED, decisionService.getDecision(CARD_ID, DEVICE_ID));
     }
 
     @Test
@@ -51,7 +51,7 @@ class DecisionServiceTest {
         when(cache.getDeviceRoomMapping(DEVICE_ID)).thenReturn(ROOM_ID);
         when(cache.isRoomActive(ROOM_ID)).thenReturn(false);
 
-        assertThat(decisionService.getDecision(CARD_ID, DEVICE_ID)).isEqualTo(DecisionStatus.ROOM_DISABLED);
+        assertEquals(DecisionStatus.ROOM_DISABLED, decisionService.getDecision(CARD_ID, DEVICE_ID));
     }
 
     @Test
@@ -59,7 +59,7 @@ class DecisionServiceTest {
         givenActiveCardAndRoom();
         when(cache.isEntryPermitted(USER_ID, ROOM_ID)).thenReturn(true);
 
-        assertThat(decisionService.getDecision(CARD_ID, DEVICE_ID)).isEqualTo(DecisionStatus.OK);
+        assertEquals(DecisionStatus.OK, decisionService.getDecision(CARD_ID, DEVICE_ID));
     }
 
     @Test
@@ -67,7 +67,7 @@ class DecisionServiceTest {
         givenActiveCardAndRoom();
         when(cache.isEntryPermitted(USER_ID, ROOM_ID)).thenReturn(false);
 
-        assertThat(decisionService.getDecision(CARD_ID, DEVICE_ID)).isEqualTo(DecisionStatus.INSUFFICIENT_ROLE);
+        assertEquals(DecisionStatus.INSUFFICIENT_ROLE, decisionService.getDecision(CARD_ID, DEVICE_ID));
     }
 
     private void givenActiveCardAndRoom() {

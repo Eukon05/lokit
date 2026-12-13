@@ -7,7 +7,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DecisionRequestDTOTest {
     private static ValidatorFactory validatorFactory;
@@ -26,13 +27,13 @@ class DecisionRequestDTOTest {
 
     @Test
     void acceptsExactlyEightCharacterCardUid() {
-        assertThat(validator.validate(new DecisionRequestDTO("12345678"))).isEmpty();
+        assertTrue(validator.validate(new DecisionRequestDTO("12345678")).isEmpty());
     }
 
     @Test
     void rejectsBlankOrWrongLengthCardUid() {
-        assertThat(validator.validate(new DecisionRequestDTO("        "))).isNotEmpty();
-        assertThat(validator.validate(new DecisionRequestDTO("1234567"))).isNotEmpty();
-        assertThat(validator.validate(new DecisionRequestDTO("123456789"))).isNotEmpty();
+        assertFalse(validator.validate(new DecisionRequestDTO("        ")).isEmpty());
+        assertFalse(validator.validate(new DecisionRequestDTO("1234567")).isEmpty());
+        assertFalse(validator.validate(new DecisionRequestDTO("123456789")).isEmpty());
     }
 }
