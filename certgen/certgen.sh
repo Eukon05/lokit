@@ -13,6 +13,8 @@ done
 
 if [ ! "$WEB_CERT_ONLY" ]; then
   ./scripts/generate-ca.sh
+  ./scripts/generate-rabbitmq.sh
+  ./scripts/generate-redis.sh
   ./scripts/generate-server.sh
   ./scripts/generate-client.sh
   ./scripts/generate-keystores.sh

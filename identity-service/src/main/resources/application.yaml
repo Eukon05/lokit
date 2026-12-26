@@ -15,6 +15,9 @@ spring:
     password: ${LOKIT_RABBITMQ_PASSWORD}
     host: ${LOKIT_RABBITMQ_HOST}
     port: ${LOKIT_RABBITMQ_PORT}
+    ssl:
+      enabled: true
+      bundle: lokit-identity-client-ssl
 
   grpc:
     server:
@@ -33,6 +36,13 @@ spring:
           keystore.type: PKCS12
           truststore.location: file://${LOKIT_IDENTITY_TLS_SERVER_TRUSTSTORE_PATH}
           truststore.password: ${LOKIT_IDENTITY_TLS_SERVER_TRUSTSTORE_PASSWORD}
+          truststore.type: PKCS12
+        lokit-identity-client-ssl:
+          keystore.location: file://${LOKIT_IDENTITY_TLS_CLIENT_KEYSTORE_PATH}
+          keystore.password: ${LOKIT_IDENTITY_TLS_CLIENT_KEYSTORE_PASSWORD}
+          keystore.type: PKCS12
+          truststore.location: file://${LOKIT_IDENTITY_TLS_CLIENT_TRUSTSTORE_PATH}
+          truststore.password: ${LOKIT_IDENTITY_TLS_CLIENT_TRUSTSTORE_PASSWORD}
           truststore.type: PKCS12
 
   security:

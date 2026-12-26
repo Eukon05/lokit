@@ -49,6 +49,10 @@ services:
       - lokit-internal
     restart:
       on-failure
+    volumes:
+      - ./docker/rabbitmq/conf.d/tls.conf:/etc/rabbitmq/conf.d/tls.conf:ro
+      - ${LOKIT_TLS_CERTS_PATH:?error}/rabbitmq:/lokit/certs/rabbitmq:ro
+      - ${LOKIT_TLS_CERTS_PATH:?error}/ca/ca-cert.pem:/lokit/certs/ca/ca-cert.pem:ro
 
   mosquitto:
     image: eclipse-mosquitto
@@ -78,8 +82,15 @@ services:
 
   redis:
     image: redis:latest
+    command:
+      - redis-server
+      - /lokit/config/redis/redis.conf
     networks:
       - lokit-internal
+    volumes:
+      - ./docker/redis/redis.conf:/lokit/config/redis/redis.conf:ro
+      - ${LOKIT_TLS_CERTS_PATH:?error}/redis:/lokit/certs/redis:ro
+      - ${LOKIT_TLS_CERTS_PATH:?error}/ca/ca-cert.pem:/lokit/certs/ca/ca-cert.pem:ro
     restart:
       on-failure
 
@@ -128,10 +139,14 @@ services:
       LOKIT_IDENTITY_TLS_SERVER_KEYSTORE_PASSWORD: ${LOKIT_IDENTITY_TLS_SERVER_KEYSTORE_PASSWORD:?error}
       LOKIT_IDENTITY_TLS_SERVER_TRUSTSTORE_PATH: /lokit/certs/server/identity-server-truststore.p12
       LOKIT_IDENTITY_TLS_SERVER_TRUSTSTORE_PASSWORD: ${LOKIT_IDENTITY_TLS_SERVER_TRUSTSTORE_PASSWORD:?error}
+      LOKIT_IDENTITY_TLS_CLIENT_KEYSTORE_PATH: /lokit/certs/client/identity-client-keystore.p12
+      LOKIT_IDENTITY_TLS_CLIENT_KEYSTORE_PASSWORD: ${LOKIT_IDENTITY_TLS_CLIENT_KEYSTORE_PASSWORD:?error}
+      LOKIT_IDENTITY_TLS_CLIENT_TRUSTSTORE_PATH: /lokit/certs/client/identity-client-truststore.p12
+      LOKIT_IDENTITY_TLS_CLIENT_TRUSTSTORE_PASSWORD: ${LOKIT_IDENTITY_TLS_CLIENT_TRUSTSTORE_PASSWORD:?error}
       LOKIT_RABBITMQ_USERNAME: ${LOKIT_RABBITMQ_USERNAME:?error}
       LOKIT_RABBITMQ_PASSWORD: ${LOKIT_RABBITMQ_PASSWORD:?error}
       LOKIT_RABBITMQ_HOST: rabbitmq
-      LOKIT_RABBITMQ_PORT: 5672
+      LOKIT_RABBITMQ_PORT: 5671
       LOKIT_OAUTH_ISSUER_URI: ${LOKIT_KEYCLOAK_PUBLIC_URL:?error}/realms/${LOKIT_KEYCLOAK_REALM:?error}
       LOKIT_OAUTH_JWK_URI: http://keycloak:8080/auth/realms/${LOKIT_KEYCLOAK_REALM:?error}/protocol/openid-connect/certs
       LOKIT_JWT_ROLE_CLAIMS: ${LOKIT_JWT_ROLE_CLAIMS:?error}
@@ -145,6 +160,8 @@ services:
     volumes:
       - ${LOKIT_TLS_CERTS_PATH:?error}/server/identity/identity-server-keystore.p12:/lokit/certs/server/identity-server-keystore.p12:ro
       - ${LOKIT_TLS_CERTS_PATH:?error}/server/identity/identity-server-truststore.p12:/lokit/certs/server/identity-server-truststore.p12:ro
+      - ${LOKIT_TLS_CERTS_PATH:?error}/client/identity/identity-client-keystore.p12:/lokit/certs/client/identity-client-keystore.p12:ro
+      - ${LOKIT_TLS_CERTS_PATH:?error}/client/identity/identity-client-truststore.p12:/lokit/certs/client/identity-client-truststore.p12:ro
 
   role-service:
     image: eukon/lokit-role
@@ -181,7 +198,7 @@ services:
       LOKIT_RABBITMQ_USERNAME: ${LOKIT_RABBITMQ_USERNAME:?error}
       LOKIT_RABBITMQ_PASSWORD: ${LOKIT_RABBITMQ_PASSWORD:?error}
       LOKIT_RABBITMQ_HOST: rabbitmq
-      LOKIT_RABBITMQ_PORT: 5672
+      LOKIT_RABBITMQ_PORT: 5671
       LOKIT_OAUTH_ISSUER_URI: ${LOKIT_KEYCLOAK_PUBLIC_URL:?error}/realms/${LOKIT_KEYCLOAK_REALM:?error}
       LOKIT_OAUTH_JWK_URI: http://keycloak:8080/auth/realms/${LOKIT_KEYCLOAK_REALM:?error}/protocol/openid-connect/certs
       LOKIT_JWT_ROLE_CLAIMS: ${LOKIT_JWT_ROLE_CLAIMS:?error}
@@ -229,7 +246,7 @@ services:
       LOKIT_RABBITMQ_USERNAME: ${LOKIT_RABBITMQ_USERNAME:?error}
       LOKIT_RABBITMQ_PASSWORD: ${LOKIT_RABBITMQ_PASSWORD:?error}
       LOKIT_RABBITMQ_HOST: rabbitmq
-      LOKIT_RABBITMQ_PORT: 5672
+      LOKIT_RABBITMQ_PORT: 5671
       LOKIT_OAUTH_ISSUER_URI: ${LOKIT_KEYCLOAK_PUBLIC_URL:?error}/realms/${LOKIT_KEYCLOAK_REALM:?error}
       LOKIT_OAUTH_JWK_URI: http://keycloak:8080/auth/realms/${LOKIT_KEYCLOAK_REALM:?error}/protocol/openid-connect/certs
       LOKIT_JWT_ROLE_CLAIMS: ${LOKIT_JWT_ROLE_CLAIMS:?error}
@@ -277,7 +294,7 @@ services:
       LOKIT_RABBITMQ_USERNAME: ${LOKIT_RABBITMQ_USERNAME:?error}
       LOKIT_RABBITMQ_PASSWORD: ${LOKIT_RABBITMQ_PASSWORD:?error}
       LOKIT_RABBITMQ_HOST: rabbitmq
-      LOKIT_RABBITMQ_PORT: 5672
+      LOKIT_RABBITMQ_PORT: 5671
       LOKIT_OAUTH_ISSUER_URI: ${LOKIT_KEYCLOAK_PUBLIC_URL:?error}/realms/${LOKIT_KEYCLOAK_REALM:?error}
       LOKIT_OAUTH_JWK_URI: http://keycloak:8080/auth/realms/${LOKIT_KEYCLOAK_REALM:?error}/protocol/openid-connect/certs
       LOKIT_JWT_ROLE_CLAIMS: ${LOKIT_JWT_ROLE_CLAIMS:?error}
@@ -327,7 +344,7 @@ services:
       LOKIT_RABBITMQ_USERNAME: ${LOKIT_RABBITMQ_USERNAME:?error}
       LOKIT_RABBITMQ_PASSWORD: ${LOKIT_RABBITMQ_PASSWORD:?error}
       LOKIT_RABBITMQ_HOST: rabbitmq
-      LOKIT_RABBITMQ_PORT: 5672
+      LOKIT_RABBITMQ_PORT: 5671
       LOKIT_OAUTH_ISSUER_URI: ${LOKIT_KEYCLOAK_PUBLIC_URL:?error}/realms/${LOKIT_KEYCLOAK_REALM:?error}
       LOKIT_OAUTH_JWK_URI: http://keycloak:8080/auth/realms/${LOKIT_KEYCLOAK_REALM:?error}/protocol/openid-connect/certs
       LOKIT_JWT_ROLE_CLAIMS: ${LOKIT_JWT_ROLE_CLAIMS:?error}
@@ -374,11 +391,11 @@ services:
       LOKIT_DECISION_TLS_CLIENT_TRUSTSTORE_PATH: /lokit/certs/client/decision-client-truststore.p12
       LOKIT_DECISION_TLS_CLIENT_TRUSTSTORE_PASSWORD: ${LOKIT_DECISION_TLS_CLIENT_TRUSTSTORE_PASSWORD:?error}
       LOKIT_REDIS_HOST: redis
-      LOKIT_REDIS_PORT: 6379
+      LOKIT_REDIS_PORT: 6380
       LOKIT_RABBITMQ_USERNAME: ${LOKIT_RABBITMQ_USERNAME:?error}
       LOKIT_RABBITMQ_PASSWORD: ${LOKIT_RABBITMQ_PASSWORD:?error}
       LOKIT_RABBITMQ_HOST: rabbitmq
-      LOKIT_RABBITMQ_PORT: 5672
+      LOKIT_RABBITMQ_PORT: 5671
       LOKIT_ROLE_GRPC_TARGET: static://role-service:9090
       LOKIT_ROOM_GRPC_TARGET: static://room-service:9090
       LOKIT_CARD_GRPC_TARGET: static://card-service:9090

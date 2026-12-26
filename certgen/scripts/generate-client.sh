@@ -2,7 +2,7 @@ mkdir -p output/client
 cd output/client || exit
 echo -e "GENERATING CLIENT CERTS\n"
 
-for x in role room device card decision
+for x in role room device card decision identity
 do
   service="$x-service"
 
