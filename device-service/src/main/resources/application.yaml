@@ -46,6 +46,9 @@ spring:
     password: ${LOKIT_RABBITMQ_PASSWORD}
     host: ${LOKIT_RABBITMQ_HOST}
     port: ${LOKIT_RABBITMQ_PORT}
+    ssl:
+      enabled: true
+      bundle: lokit-device-client-ssl
 
   security:
     oauth2:

@@ -6,12 +6,18 @@ spring:
     redis:
       host: ${LOKIT_REDIS_HOST}
       port: ${LOKIT_REDIS_PORT}
+      ssl:
+        enabled: true
+        bundle: lokit-decision-client-ssl
 
   rabbitmq:
     username: ${LOKIT_RABBITMQ_USERNAME}
     password: ${LOKIT_RABBITMQ_PASSWORD}
     host: ${LOKIT_RABBITMQ_HOST}
     port: ${LOKIT_RABBITMQ_PORT}
+    ssl:
+      enabled: true
+      bundle: lokit-decision-client-ssl
 
   grpc:
     client:
