@@ -57,7 +57,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(properties = "server.port=0")
+@SpringBootTest(properties = {
+        "server.port=0",
+        "spring.data.redis.ssl.enabled=false",
+        "spring.rabbitmq.ssl.enabled=false",
+        "spring.rabbitmq.ssl.bundle="
+})
 @AutoConfigureMockMvc
 class DecisionCacheIntegrationTest {
     private static final String CARD_ID = "12345678";
@@ -204,7 +209,8 @@ class DecisionCacheIntegrationTest {
                                 {"cardId": "%s"}
                                 """.formatted(CARD_ID)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("OK"));
+                .andExpect(jsonPath("$.status").value("OK"))
+                .andExpect(jsonPath("$.decision").value(true));
 
         mockMvc.perform(post("/api/v1/decision")
                         .header(AUTHORIZATION, "Bearer " + DEVICE_TOKEN)
@@ -221,6 +227,24 @@ class DecisionCacheIntegrationTest {
                                 {"cardId": "%s"}
                                 """.formatted(CARD_ID)))
                 .andExpect(status().isUnauthorized());
+
+        rabbitTemplate.convertAndSend(RabbitConstants.EXCHANGE_NAME,
+                RabbitConstants.ROOM_ROLE_REMOVED,
+                new RoomRoleRemovedEventDTO(Instant.now(), ROOM_ID, ROLE_ID));
+
+        await().atMost(Duration.ofSeconds(2))
+                .pollInterval(Duration.ofMillis(100))
+                .untilAsserted(() -> assertEquals(DecisionStatus.INSUFFICIENT_ROLE, decisionService.getDecision(CARD_ID, DEVICE_ID)));
+
+        mockMvc.perform(post("/api/v1/decision")
+                        .header(AUTHORIZATION, "Bearer " + DEVICE_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"cardId": "%s"}
+                                """.formatted(CARD_ID)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("INSUFFICIENT_ROLE"))
+                .andExpect(jsonPath("$.decision").value(false));
     }
 
     @Test
