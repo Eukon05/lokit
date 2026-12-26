@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import ovh.eukon05.lokit.cardservice.validation.CardId;
 
 import java.time.Instant;
 
@@ -16,8 +17,7 @@ import java.time.Instant;
 @Setter
 public class CardEntity {
     @Id
-    @NotBlank
-    @Size(min = 8, max = 8)
+    @CardId
     private String id;
 
     @ManyToOne(optional = false)

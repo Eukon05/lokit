@@ -12,6 +12,7 @@ import ovh.eukon05.lokit.cardservice.dto.request.FindCardsByIdDTO;
 import ovh.eukon05.lokit.cardservice.dto.request.UpdateCardDTO;
 import ovh.eukon05.lokit.cardservice.dto.response.GetCardDTO;
 import ovh.eukon05.lokit.cardservice.facade.CardFacade;
+import ovh.eukon05.lokit.cardservice.validation.CardId;
 
 import java.util.List;
 
@@ -23,7 +24,7 @@ public class CardController {
     private final CardFacade cardFacade;
 
     @GetMapping("/{cardId}")
-    public GetCardDTO findById(@PathVariable String cardId) {
+    public GetCardDTO findById(@PathVariable @CardId String cardId) {
         return cardFacade.getCard(cardId);
     }
 
@@ -44,22 +45,22 @@ public class CardController {
     }
 
     @DeleteMapping("/{cardId}")
-    public void deleteCard(@PathVariable String cardId) {
+    public void deleteCard(@PathVariable @CardId String cardId) {
         cardFacade.deleteCard(cardId);
     }
 
     @PostMapping("/{cardId}/enable")
-    public void enableCard(@PathVariable String cardId) {
+    public void enableCard(@PathVariable @CardId String cardId) {
         cardFacade.enableCard(cardId);
     }
 
     @PostMapping("/{cardId}/disable")
-    public void disableCard(@PathVariable String cardId) {
+    public void disableCard(@PathVariable @CardId String cardId) {
         cardFacade.disableCard(cardId);
     }
 
     @PutMapping("/{cardId}")
-    public void updateCard(@PathVariable String cardId, @RequestBody UpdateCardDTO dto) {
+    public void updateCard(@PathVariable @CardId String cardId, @RequestBody @Valid UpdateCardDTO dto) {
         cardFacade.updateCard(cardId, dto);
     }
 }

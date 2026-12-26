@@ -1,7 +1,6 @@
 package ovh.eukon05.lokit.decisionservice.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import ovh.eukon05.lokit.decisionservice.validation.CardId;
 
-public record DecisionRequestDTO(@NotBlank @Size(min = 8, max = 8) String cardId) {
+public record DecisionRequestDTO(@CardId String cardId) {
 }

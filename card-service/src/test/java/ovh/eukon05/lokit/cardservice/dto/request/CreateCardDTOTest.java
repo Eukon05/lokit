@@ -27,14 +27,47 @@ class CreateCardDTOTest {
     }
 
     @Test
-    void acceptsEightCharacterUidAndRequiredUser() {
+    void acceptsEightDigitUid() {
         assertThat(validator.validate(new CreateCardDTO("12345678", UUID.randomUUID(), "Staff card"))).isEmpty();
     }
 
     @Test
-    void rejectsBlankOrWrongLengthUidAndMissingUser() {
+    void acceptsEightCharacterUppercaseHexUid() {
+        assertThat(validator.validate(new CreateCardDTO("0ABCDEF9", UUID.randomUUID(), "Staff card"))).isEmpty();
+    }
+
+    @Test
+    void rejectsNullUid() {
+        assertThat(validator.validate(new CreateCardDTO(null, UUID.randomUUID(), "Staff card"))).isNotEmpty();
+    }
+
+    @Test
+    void rejectsBlankUid() {
         assertThat(validator.validate(new CreateCardDTO(" ", UUID.randomUUID(), "Staff card"))).isNotEmpty();
+    }
+
+    @Test
+    void rejectsSevenCharacterUid() {
         assertThat(validator.validate(new CreateCardDTO("1234567", UUID.randomUUID(), "Staff card"))).isNotEmpty();
+    }
+
+    @Test
+    void rejectsNineCharacterUid() {
+        assertThat(validator.validate(new CreateCardDTO("123456789", UUID.randomUUID(), "Staff card"))).isNotEmpty();
+    }
+
+    @Test
+    void rejectsNonHexUid() {
+        assertThat(validator.validate(new CreateCardDTO("1234567G", UUID.randomUUID(), "Staff card"))).isNotEmpty();
+    }
+
+    @Test
+    void rejectsLowercaseHexUid() {
+        assertThat(validator.validate(new CreateCardDTO("0abcdef9", UUID.randomUUID(), "Staff card"))).isNotEmpty();
+    }
+
+    @Test
+    void rejectsMissingUser() {
         assertThat(validator.validate(new CreateCardDTO("12345678", null, "Staff card"))).isNotEmpty();
     }
 }
